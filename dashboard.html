@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lendora - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .stats-card {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      flex: 1;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .stats-card h3 { font-size: 2rem; margin-bottom: 5px; }
+    .stats-card p { margin: 0; font-size: 0.9rem; opacity: 0.8; }
+    
+    .status-lbl {
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+    .status-lbl-app { background: var(--success); color: white; }
+    .status-lbl-rej { background: var(--danger); color: white; }
+    .status-lbl-pen { background: var(--warning); color: #111; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">LENDORA DASHBOARD</div>
+    <div>
+      <a href="index.html" class="btn btn-outline" style="font-size: 0.9rem; padding: 8px 16px;">Home</a>
+      <a href="loan.html" class="btn btn-primary" style="font-size: 0.9rem; padding: 8px 16px;">New Loan</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    
+    <!-- Stats Row -->
+    <div style="display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap;" id="stats-container">
+      <div class="stats-card">
+        <h3 id="stat-total">0</h3>
+        <p>Total Applications</p>
+      </div>
+      <div class="stats-card" style="border-bottom: 4px solid var(--success);">
+        <h3 id="stat-approved">0</h3>
+        <p>Approved</p>
+      </div>
+      <div class="stats-card" style="border-bottom: 4px solid var(--danger);">
+        <h3 id="stat-rejected">0</h3>
+        <p>Rejected</p>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="glass-card table-wrapper">
+      <h3 style="margin-bottom: 10px;">Application History</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Loan Type</th>
+            <th>Amount (₹)</th>
+            <th>Score</th>
+            <th>Risk Band</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="app-tbody">
+          <!-- Rows injected via JS -->
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <script>
+    function loadDashboard() {
+      const apps = JSON.parse(localStorage.getItem('lendoraApplications') || "[]");
+      
+      const tbody = document.getElementById('app-tbody');
+      tbody.innerHTML = '';
+
+      let approvedCount = 0;
+      let rejectedCount = 0;
+
+      if(apps.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center">No applications found.</td></tr>';
+      }
+
+      // Render table backwards (newest first)
+      for(let i = apps.length - 1; i >= 0; i--) {
+        const app = apps[i];
+        
+        let statusBadge = `<span class="status-lbl status-lbl-pen">Pending</span>`;
+        if (app.status === "Approved") {
+          statusBadge = `<span class="status-lbl status-lbl-app">Approved</span>`;
+          approvedCount++;
+        } else if (app.status === "Rejected") {
+          statusBadge = `<span class="status-lbl status-lbl-rej">Rejected</span>`;
+          rejectedCount++;
+        }
+
+        const scoreText = app.score ? app.score : "N/A";
+        const riskBandText = app.riskBand ? app.riskBand : "N/A";
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${app.id}</td>
+          <td><strong>${app.name}</strong></td>
+          <td>${app.loanType}</td>
+          <td>₹${app.loanAmount.toLocaleString()}</td>
+          <td>${scoreText}</td>
+          <td style="font-size: 0.8rem;">${riskBandText}</td>
+          <td>${statusBadge}</td>
+          <td><button class="btn-small btn-danger" onclick="deleteApp('${app.id}')">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      // Update Stats
+      document.getElementById('stat-total').innerText = apps.length;
+      document.getElementById('stat-approved').innerText = approvedCount;
+      document.getElementById('stat-rejected').innerText = rejectedCount;
+    }
+
+    function deleteApp(id) {
+      if(confirm('Are you sure you want to delete this application?')) {
+        let apps = JSON.parse(localStorage.getItem('lendoraApplications') || "[]");
+        apps = apps.filter(x => x.id !== id);
+        localStorage.setItem('lendoraApplications', JSON.stringify(apps));
+        
+        // Ensure to clear current if it's the one we are deleting
+        const currentId = JSON.parse(localStorage.getItem('currentApplication') || "{}").id;
+        if (currentId === id) {
+          localStorage.removeItem('currentApplication');
+        }
+
+        loadDashboard();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadDashboard);
+  </script>
+
+</body>
+</html>

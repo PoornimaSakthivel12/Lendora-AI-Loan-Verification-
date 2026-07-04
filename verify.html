@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lendora - Verifying Documents</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .verify-text {
+      font-size: 2rem;
+      font-weight: 600;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loader-container">
+    <div class="verify-text" id="status-text">Verifying Documents...</div>
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+    <p class="mt-4" style="color: rgba(255,255,255,0.8);">Connecting to MoSJE AI Verification Layer...</p>
+  </div>
+
+  <script>
+    // Simulate 3 seconds document parsing and AI check
+    setTimeout(() => {
+      document.getElementById('status-text').innerText = "Analyzing Credit Score...";
+    }, 1500);
+
+    setTimeout(() => {
+      window.location.href = "result.html";
+    }, 3000);
+  </script>
+
+</body>
+</html>

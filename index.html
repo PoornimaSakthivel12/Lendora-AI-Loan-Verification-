@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lendora - Smart Loan & Credit Scoring</title>
+  <meta name="description" content="Lendora is an AI-powered smart digital lending platform simulating credit scoring.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Home page specific styling */
+    .hero {
+      text-align: center;
+      padding: 100px 20px;
+      animation: fadeIn 1.2s ease;
+    }
+    .hero h1 {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+    }
+    .hero p {
+      font-size: 1.2rem;
+      margin-bottom: 40px;
+      color: rgba(255,255,255,0.9);
+    }
+    .action-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .about-section {
+      max-width: 800px;
+      margin: 80px auto;
+      text-align: left;
+      display: none; /* Expandable */
+    }
+    .feature-list {
+      list-style-position: inside;
+      margin: 20px 0;
+    }
+    .feature-list li {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo">LENDORA</div>
+    <div>
+      <a href="dashboard.html" class="btn btn-outline" style="font-size: 0.9rem; padding: 8px 16px;">App Dashboard</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <main class="hero">
+    <h1>Smart Loan & Credit Scoring System</h1>
+    <p>Empowering financial inclusion with AI-based income verification and beneficiary scoring.</p>
+    
+    <div class="action-buttons">
+      <a href="loan.html" class="btn btn-primary">Apply Loan</a>
+      <button class="btn btn-outline" onclick="toggleLearnMore()">Learn More</button>
+    </div>
+
+    <!-- Expandable Info Section -->
+    <section id="learn-more" class="about-section glass-card">
+      <h2>Why Choose Lendora?</h2>
+      <p>Lendora aligns with the MoSJE (Ministry of Social Justice & Empowerment) vision to streamline credit scoring for beneficiaries through an advanced, dynamic verification layer.</p>
+      
+      <h3 class="mt-4">Platform Benefits:</h3>
+      <ul class="feature-list">
+        <li><strong>AI Credit Scoring Simulation:</strong> Composite scoring based on multidimensional financial profiles.</li>
+        <li><strong>Instant Document Verification:</strong> Auto-verify PAN and Aadhaar formats to eliminate fraud.</li>
+        <li><strong>Dynamic KYC:</strong> Customized application workflows based on loan types.</li>
+        <li><strong>Risk Band Classification:</strong> Accurate segmentation into High/Low risk & need categories.</li>
+      </ul>
+      <div class="text-center mt-4">
+        <a href="loan.html" class="btn btn-primary">Start Your Application</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleLearnMore() {
+      const section = document.getElementById('learn-more');
+      if (section.style.display === 'block') {
+        section.style.display = 'none';
+      } else {
+        section.style.display = 'block';
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  </script>
+
+</body>
+</html>

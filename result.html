@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lendora - AI Credit Score Result</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">LENDORA</div>
+    <div>
+      <a href="dashboard.html" class="btn btn-outline" style="font-size: 0.9rem; padding: 8px 16px;">Go to Dashboard</a>
+    </div>
+  </nav>
+
+  <div class="container text-center">
+    <div class="glass-card" style="max-width: 700px; margin: 0 auto;">
+      <h2>MoSJE Beneficiary Credit Score</h2>
+      
+      <div id="applicant-details" style="font-size: 1.1rem; margin-bottom: 20px; color: rgba(255,255,255,0.9);">
+        <!-- Injected via JS -->
+      </div>
+      
+      <div class="score-display" id="score">0</div>
+      
+      <div id="status-container">
+        <!-- Injected via JS -->
+      </div>
+      
+      <div class="mt-4" style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; text-align: left;">
+        <h4 style="margin-bottom: 10px; color: #f1c40f;">AI Insights & Risk Profiling</h4>
+        <p><strong>Risk Band:</strong> <span id="risk-band">Calculating...</span></p>
+        <p style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">* The composite score uses validated income, document authenticity checks, and simulated repayment/consumption proxies.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const appJSON = localStorage.getItem('currentApplication');
+      if (!appJSON) {
+        document.getElementById('applicant-details').innerHTML = '<p>No application found. Please <a href="loan.html" style="color: #1fa2ff;">apply first</a>.</p>';
+        return;
+      }
+
+      const app = JSON.parse(appJSON);
+      
+      document.getElementById('applicant-details').innerHTML = `
+        <p>Applicant: <strong>${app.name}</strong></p>
+        <p>Loan Requested: <strong>₹${app.loanAmount.toLocaleString()}</strong> (${app.loanType})</p>
+      `;
+
+      // 🧠 AI/ML Credit Scoring Simulation Logic
+      let score = 30; // base score for valid documents (assumed verified)
+      
+      // Income weight
+      if (app.income > 200000) score += 40;
+      else if (app.income > 100000) score += 30;
+      else if (app.income > 50000) score += 20;
+      else if (app.income > 20000) score += 10;
+      
+      // Debt-to-Income (EMI) weight
+      const totalOutflow = app.expense + app.emi;
+      const dti = totalOutflow / app.income;
+      if (dti < 0.3) score += 20; // excellent
+      else if (dti < 0.5) score += 10; // fair
+      else if (dti > 0.8) score -= 15; // risky
+
+      // Consumption Proxies (Mocked logic based on loan behavior)
+      if (app.loanType === 'Education' || app.loanType === 'Home') score += 10; // Safer assets
+
+      // Cap
+      if (score > 100) score = 100;
+      if (score < 10) score = 10;
+
+      // Risk Band Logic
+      let riskLevel = (score >= 70) ? "Low Risk" : "High Risk";
+      let needLevel = (app.loanAmount > (app.income * 12)) ? "High Need" : "Low Need";
+      let riskBand = `${riskLevel} – ${needLevel}`;
+      
+      document.getElementById('risk-band').innerText = riskBand;
+
+      // Save score back to records
+      app.score = score;
+      app.status = (score >= 70) ? "Approved" : "Rejected";
+      app.riskBand = riskBand;
+      
+      // Update global DB
+      let apps = JSON.parse(localStorage.getItem('lendoraApplications') || "[]");
+      // Find and update this application
+      let index = apps.findIndex(x => x.id === app.id);
+      if(index !== -1) {
+        apps[index] = app;
+        localStorage.setItem('lendoraApplications', JSON.stringify(apps));
+      }
+
+      // Animated Counter
+      let counter = 0;
+      let duration = 2000; // 2 seconds
+      let intervalDelay = 30;
+      let step = score / (duration / intervalDelay);
+
+      const interval = setInterval(() => {
+        counter += step;
+        if (counter >= score) {
+          counter = score;
+          clearInterval(interval);
+          
+          // Display Final Status
+          const statusContainer = document.getElementById('status-container');
+          if (score >= 70) {
+            statusContainer.innerHTML = `<div class="status-badge status-approved">Approved ✅</div>`;
+          } else {
+            statusContainer.innerHTML = `<div class="status-badge status-rejected">Rejected ❌</div>`;
+          }
+        }
+        document.getElementById('score').innerText = Math.floor(counter);
+      }, intervalDelay);
+
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lendora - Apply for Loan</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Styling for the birth date custom color request */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">LENDORA</div>
+    <div>
+      <a href="index.html" class="btn btn-outline" style="font-size: 0.9rem; padding: 8px 16px;">Cancel</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="glass-card">
+      <h2 class="text-center">Loan Application</h2>
+      <p class="text-center mb-2" style="color: rgba(255,255,255,0.7);">Please fill out all required details accurately.</p>
+
+      <!-- Tabs Navigation -->
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-nav-1" onclick="switchTab(1)">1. Personal & KYC</button>
+        <button type="button" class="tab-btn" id="tab-nav-2" onclick="switchTab(2)">2. Financial Details</button>
+        <button type="button" class="tab-btn" id="tab-nav-3" onclick="switchTab(3)">3. Loan Details</button>
+      </div>
+
+      <form id="loanForm" onsubmit="handleFormSubmit(event)">
+        
+        <!-- SECTION 1: Personal Details -->
+        <div class="tab-content active" id="tab-1">
+          <h3 class="mb-2">Personal Details</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="fullName" required placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label>Father's Name</label>
+              <input type="text" placeholder="Father's Full Name">
+            </div>
+            <div class="form-group">
+              <label>Mother's Name</label>
+              <input type="text" placeholder="Mother's Full Name">
+            </div>
+            <div class="form-group">
+              <label>Date of Birth *</label>
+              <input type="date" id="dob" required onchange="calculateAge()">
+            </div>
+            <div class="form-group">
+              <label>Age</label>
+              <input type="number" id="age" readonly placeholder="Auto-calculated">
+            </div>
+            <div class="form-group">
+              <label>Gender</label>
+              <select>
+                <option value="">Select Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Marital Status</label>
+              <select>
+                <option value="">Select Status</option>
+                <option>Single</option>
+                <option>Married</option>
+                <option>Divorced</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nationality</label>
+              <input type="text" value="Indian" readonly>
+            </div>
+            <div class="form-group">
+              <label>Mobile Number *</label>
+              <input type="tel" required pattern="[0-9]{10}" placeholder="10-digit number">
+            </div>
+            <div class="form-group">
+              <label>Email Address *</label>
+              <input type="email" required placeholder="name@example.com">
+            </div>
+            <div class="form-group">
+              <label>Address (Current & Permanent) *</label>
+              <input type="text" required placeholder="Full Address">
+            </div>
+            <div class="form-group">
+              <label>City, State, PIN *</label>
+              <input type="text" required placeholder="e.g. Mumbai, MH, 400001">
+            </div>
+            <div class="form-group">
+              <label>Upload Profile Photo</label>
+              <input type="file" accept=".jpg,.jpeg,.png">
+              <div class="helper-text">Accepts: JPG/PNG</div>
+            </div>
+          </div>
+
+          <h3 class="mt-4 mb-2">KYC Documents</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Aadhaar Number *</label>
+              <input type="text" id="aadhaarNum" required placeholder="12-digit number" maxlength="12">
+            </div>
+            <div class="form-group">
+              <label>Upload Aadhaar Card</label>
+              <input type="file" required accept=".pdf,.jpg,.jpeg,.png">
+              <div class="helper-text">Front & Back (PDF/JPG/PNG)</div>
+            </div>
+            <div class="form-group">
+              <label>PAN Number *</label>
+              <input type="text" id="panNum" required placeholder="ABCDE1234F" style="text-transform: uppercase;" maxlength="10">
+            </div>
+            <div class="form-group">
+              <label>Upload PAN Card</label>
+              <input type="file" required accept=".pdf,.jpg,.jpeg,.png">
+              <div class="helper-text">(PDF/JPG/PNG)</div>
+            </div>
+            <div class="form-group">
+              <label>Upload Passport / Voter ID</label>
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png">
+              <div class="helper-text">Optional but recommended</div>
+            </div>
+          </div>
+
+          <div class="text-center mt-4">
+            <button type="button" class="btn btn-primary" onclick="validateAndNext(1)">Next Section &rarr;</button>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Financial Details -->
+        <div class="tab-content" id="tab-2">
+          <h3 class="mb-2">Financial Details</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Monthly Income (₹) *</label>
+              <input type="number" id="monthlyIncome" required min="0" placeholder="e.g. 50000">
+            </div>
+            <div class="form-group">
+              <label>Monthly Expenses (₹) *</label>
+              <input type="number" id="monthlyExpense" required min="0" placeholder="e.g. 20000">
+            </div>
+            <div class="form-group">
+              <label>Bank Name *</label>
+              <input type="text" required placeholder="e.g. State Bank of India">
+            </div>
+            <div class="form-group">
+              <label>Account Number *</label>
+              <input type="text" required placeholder="Account Number">
+            </div>
+            <div class="form-group">
+              <label>IFSC Code *</label>
+              <input type="text" required placeholder="SBIN0001234">
+            </div>
+            <div class="form-group">
+              <label>Existing Loans</label>
+              <select onchange="toggleEmi(this)">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+            <div class="form-group" id="emiGroup" style="display:none;">
+              <label>Total Monthly EMI (₹)</label>
+              <input type="number" id="emiAmount" value="0" min="0">
+            </div>
+            <div class="form-group">
+              <label>Upload Bank Statement</label>
+              <input type="file" required accept=".pdf">
+              <div class="helper-text">Last 6 months (PDF only)</div>
+            </div>
+            <div class="form-group">
+              <label>Upload Salary Slip / ITR</label>
+              <input type="file" required accept=".pdf,.jpg,.png">
+              <div class="helper-text">Latest proof of income</div>
+            </div>
+          </div>
+
+          <div class="text-center mt-4">
+            <button type="button" class="btn btn-outline" onclick="switchTab(1)">&larr; Back</button>
+            <button type="button" class="btn btn-primary" onclick="validateAndNext(2)">Next Section &rarr;</button>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Loan Details -->
+        <div class="tab-content" id="tab-3">
+          <h3 class="mb-2">Loan Requirements</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Select Loan Type *</label>
+              <select id="loanType" required onchange="renderDynamicFields()">
+                <option value="">-- Choose --</option>
+                <option value="Personal">Personal</option>
+                <option value="Home">Home</option>
+                <option value="Education">Education</option>
+                <option value="Vehicle">Vehicle</option>
+                <option value="Business">Business</option>
+                <option value="Gold">Gold</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Loan Amount Required (₹) *</label>
+              <input type="number" id="loanAmount" required min="1000" placeholder="e.g. 500000">
+            </div>
+            <div class="form-group">
+              <label>Loan Tenure (Months) *</label>
+              <input type="number" id="loanTenure" required min="1" max="360" placeholder="e.g. 60">
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Purpose of Loan *</label>
+              <textarea rows="2" required placeholder="Explain why you need this loan..."></textarea>
+            </div>
+          </div>
+
+          <!-- Dynamic fields container based on loan type -->
+          <h4 class="mt-4 mb-2" id="dynamicTitle" style="display:none;">Specific Loan Details</h4>
+          <div class="form-grid" id="dynamicFieldsContainer"></div>
+
+          <!-- Declaration -->
+          <div class="mt-4" style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px;">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+              <input type="checkbox" required id="declaration" style="width: 20px; height: 20px;">
+              <span>I confirm all details provided above are correct to the best of my knowledge and grant permission to Lendora to perform a credit check.</span>
+            </label>
+          </div>
+
+          <div class="text-center mt-4">
+            <button type="button" class="btn btn-outline" onclick="switchTab(2)">&larr; Back</button>
+            <button type="submit" class="btn btn-primary" style="background: linear-gradient(45deg, #f1c40f, #f39c12); color: #111;">Submit Application</button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Tab Navigation Logic
+    function switchTab(tabIndex) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById('tab-' + tabIndex).classList.add('active');
+      document.getElementById('tab-nav-' + tabIndex).classList.add('active');
+    }
+
+    // Age Calculation
+    function calculateAge() {
+      const dobStr = document.getElementById('dob').value;
+      if (!dobStr) return;
+      const dob = new Date(dobStr);
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      if(today.getMonth() < dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate())){
+        age--;
+      }
+      document.getElementById('age').value = age;
+    }
+
+    // Toggle EMI field
+    function toggleEmi(selectObj) {
+      const emiGroup = document.getElementById('emiGroup');
+      if (selectObj.value === 'Yes') {
+        emiGroup.style.display = 'flex';
+      } else {
+        emiGroup.style.display = 'none';
+        document.getElementById('emiAmount').value = 0;
+      }
+    }
+
+    // Dynamic Fields Logic
+    function renderDynamicFields() {
+      const type = document.getElementById('loanType').value;
+      const container = document.getElementById('dynamicFieldsContainer');
+      const title = document.getElementById('dynamicTitle');
+      
+      container.innerHTML = '';
+      title.style.display = 'none';
+
+      if(type === 'Home') {
+        title.style.display = 'block';
+        container.innerHTML = `
+          <div class="form-group"><label>Property Value (₹) *</label><input type="number" required></div>
+          <div class="form-group"><label>Down Payment (₹) *</label><input type="number" required></div>
+          <div class="form-group"><label>Upload Property Documents</label><input type="file" required accept=".pdf"></div>
+        `;
+      } else if(type === 'Education') {
+        title.style.display = 'block';
+        container.innerHTML = `
+          <div class="form-group"><label>College / University Name *</label><input type="text" required></div>
+          <div class="form-group"><label>Course Name *</label><input type="text" required></div>
+          <div class="form-group"><label>Upload Admission Letter</label><input type="file" required accept=".pdf,.jpg,.png"></div>
+        `;
+      } else if(type === 'Vehicle') {
+        title.style.display = 'block';
+        container.innerHTML = `
+          <div class="form-group"><label>Vehicle Model *</label><input type="text" required></div>
+          <div class="form-group"><label>On-Road Price (₹) *</label><input type="number" required></div>
+          <div class="form-group"><label>Upload Proforma Invoice</label><input type="file" required accept=".pdf"></div>
+        `;
+      } else if(type === 'Business') {
+        title.style.display = 'block';
+        container.innerHTML = `
+          <div class="form-group"><label>Business Name *</label><input type="text" required></div>
+          <div class="form-group"><label>Annual Turnover (₹) *</label><input type="number" required></div>
+          <div class="form-group"><label>Upload GST / Registration Proof</label><input type="file" required accept=".pdf"></div>
+        `;
+      } else if(type === 'Gold') {
+        title.style.display = 'block';
+        container.innerHTML = `
+          <div class="form-group"><label>Gold Weight (Grams) *</label><input type="number" required></div>
+          <div class="form-group"><label>Estimated Purity (Karats)</label><input type="number" max="24" required></div>
+          <div class="form-group"><label>Upload Gold Purchase Proof</label><input type="file" accept=".jpg,.pdf,.png"></div>
+        `;
+      }
+    }
+
+    // Validation & Auto Switch
+    function validateAndNext(currentTab) {
+      // Very basic validation check for required fields in the current tab
+      const tabDOM = document.getElementById('tab-' + currentTab);
+      const inputs = tabDOM.querySelectorAll('input[required], select[required], textarea[required]');
+      let allValid = true;
+
+      inputs.forEach(input => {
+        if(!input.checkValidity()) {
+          input.reportValidity();
+          allValid = false;
+        }
+      });
+
+      if (!allValid) return;
+
+      // Smart Document format validation step
+      if (currentTab === 1) {
+        const aadhaar = document.getElementById('aadhaarNum').value;
+        const pan = document.getElementById('panNum').value.toUpperCase();
+        document.getElementById('panNum').value = pan; // enforce uppercase visually
+
+        const aadhaarRegex = /^\d{12}$/;
+        const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+
+        if (!aadhaarRegex.test(aadhaar)) {
+          alert('Invalid Aadhaar format! Must be 12 digits.');
+          document.getElementById('aadhaarNum').focus();
+          return;
+        }
+
+        if (!panRegex.test(pan)) {
+          alert('Invalid PAN format! Must match ABCDE1234F.');
+          document.getElementById('panNum').focus();
+          return;
+        }
+      }
+
+      switchTab(currentTab + 1);
+    }
+
+    // Form Submission
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      
+      const declaration = document.getElementById('declaration');
+      if(!declaration.checked) {
+        alert("You must confirm the declaration to proceed.");
+        return;
+      }
+
+      // Collect data
+      const applicationData = {
+        id: 'LND' + Math.floor(Math.random() * 90000 + 10000), // Random ID
+        timestamp: new Date().toISOString(),
+        name: document.getElementById('fullName').value,
+        aadhaar: document.getElementById('aadhaarNum').value,
+        pan: document.getElementById('panNum').value,
+        income: parseFloat(document.getElementById('monthlyIncome').value),
+        expense: parseFloat(document.getElementById('monthlyExpense').value),
+        emi: parseFloat(document.getElementById('emiAmount').value || 0),
+        loanType: document.getElementById('loanType').value,
+        loanAmount: parseFloat(document.getElementById('loanAmount').value),
+        loanTenure: parseInt(document.getElementById('loanTenure').value)
+      };
+
+      // Store in localStorage as active application
+      localStorage.setItem('currentApplication', JSON.stringify(applicationData));
+
+      // Append to the list of all applications for dashboard
+      let apps = JSON.parse(localStorage.getItem('lendoraApplications') || "[]");
+      apps.push(applicationData);
+      localStorage.setItem('lendoraApplications', JSON.stringify(apps));
+
+      // Redirect to verification screen
+      window.location.href = "verify.html";
+    }
+  </script>
+</body>
+</html>
